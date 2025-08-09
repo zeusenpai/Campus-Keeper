@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ item.name }} - Details{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h2 class="mb-4">{{ item.name }}</h2>
+
+    <div class="row">
+        <div class="col-md-6">
+            {% if item.image %}
+                <img src="{{ item.image.url }}" alt="{{ item.name }}" class="img-fluid rounded shadow-sm">
+            {% else %}
+                <img src="https://via.placeholder.com/600x400?text=No+Image" class="img-fluid rounded shadow-sm">
+            {% endif %}
+        </div>
+
+        <div class="col-md-6">
+            <p><strong>Status:</strong> 
+                <span class="badge {% if item.status == 'lost' %}bg-danger{% else %}bg-success{% endif %}">
+                    {{ item.get_status_display }}
+                </span>
+            </p>
+            <p><strong>Location:</strong> {{ item.location }}</p>
+            <p><strong>Description:</strong> {{ item.description }}</p>
+            <p><strong>Date Reported:</strong> {{ item.date }}</p>
+            <p><strong>Contact Number: {{ item.contact_number }}</strong> 
+            <p><strong>Reported by:</strong> {{ item.user.username }}</p>
+
+            <hr>
+            {% if user == item.user %}
+                <a href="{% url 'edit_item' item.pk %}" class="btn btn-warning mt-3">Edit Report</a>
+                <a href="{% url 'delete_item' item.pk %}" class="btn btn-danger mt-3 ms-2">Delete Report</a>
+            {% endif %}
+            <a href="{% url 'item_list' %}" class="btn btn-secondary">Back to List</a>
+            
+
+        </div>
+    </div>
+</div>
+{% endblock %}

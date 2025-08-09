@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+
+{% block title %}Lost & Found | College{% endblock %}
+
+{% block extra_css %}
+<style>
+.hero-section {
+    background: linear-gradient(120deg, #0050b3 60%, #7fbfff 100%);
+    color: #fff;
+    padding: 60px 0 40px 0;
+    border-radius: 0 0 38px 38px;
+    box-shadow: 0 8px 24px rgba(0,80,179,0.07);
+}
+.hero-section h1 {
+    font-size: 3.2rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+.hero-section .lead {
+    font-size: 1.35rem;
+    color: #e0ecf7;
+}
+.feature-card {
+    border: none;
+    box-shadow: 0 0 18px rgba(0,80,179,0.13);
+    border-radius: 18px;
+    transition: transform 0.12s;
+    background: #fff;
+}
+.feature-card:hover {
+    transform: translateY(-8px) scale(1.03);
+}
+.latest-items-title {
+    font-weight: 700;
+    font-size: 1.6rem;
+    color: #0050b3;
+    margin-top: 40px;
+}
+.card-img-top {
+    object-fit: cover;
+    height: 200px;
+    border-radius: 18px 18px 0 0;
+}
+.btn-main {
+    background: #0050b3;
+    color: #fff;
+    border-radius: 6px;
+}
+.btn-main:hover {
+    background: #0073e6;
+}
+@media (max-width: 500px) {
+    .hero-section h1 { font-size: 2rem; }
+    .feature-card { margin-bottom: 24px; }
+    .latest-items-title { font-size: 1.2rem; }
+}
+
+            .nav-main {
+                background: linear-gradient(120deg, #0050b3 60%, #0073e6 100%);
+                padding-top: 0.6rem;
+                padding-bottom: 0.6rem;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            }
+            .navbar-brand {
+                font-size: 1.3rem;
+                letter-spacing: 0.5px;
+            }
+            .navbar-nav .nav-link {
+                font-weight: 500;
+                color: #e0ecf7 !important;
+            }
+            .navbar-nav .nav-link.active {
+                color: #ffffff !important;
+                border-bottom: 2px solid white;
+            }
+            .navbar-text {
+                font-size: 0.9rem;
+            }
+            .btn-light {
+                font-weight: 500;
+            }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="hero-section text-center">
+    <div class="container">
+        <h1>Lost & Found Platform</h1>
+        <p class="lead mt-3 mb-4">
+            Helping you reconnect with your belongings across campus—quickly, securely, and easily.
+        </p>
+        {% if user.is_authenticated and user.profile.is_verified %}
+            <a class="btn btn-main btn-lg me-3 mb-2" href="{% url 'report_item' %}">Report Lost/Found</a>
+            <a class="btn btn-outline-light btn-lg mb-2" href="{% url 'item_list' %}">Browse All Items</a>
+        {% elif user.is_authenticated and not user.profile.is_verified %}
+            <span class="btn btn-secondary btn-lg mb-2 disabled">Awaiting Profile Verification</span>
+        {% else %}
+            <a class="btn btn-main btn-lg me-3 mb-2" href="{% url 'login' %}">Login</a>
+            <a class="btn btn-outline-light btn-lg mb-2" href="{% url 'register' %}">Register</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="container my-5">
+    <div class="row text-center mb-4">
+        <div class="col-md-4">
+            <div class="card feature-card p-3">
+                <div class="mb-2 text-primary">
+                    <i class="bi bi-search display-4"></i>
+                </div>
+                <h5>Find Lost Items</h5>
+                <p>Quickly browse and search reports by keyword, location, or status.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card feature-card p-3">
+                <div class="mb-2 text-primary">
+                    <i class="bi bi-upload display-4"></i>
+                </div>
+                <h5>Report Instantly</h5>
+                <p>Submit reports with images and details—get notified if it’s found.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card feature-card p-3">
+                <div class="mb-2 text-primary">
+                    <i class="bi bi-shield-check display-4"></i>
+                </div>
+                <h5>Secure & Private</h5>
+                <p>Only verified campus members can post or connect with owners/finders.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="latest-items-title mb-3">Latest Lost Items</div>
+    {% if latest_lost_items %}
+    <div class="row">
+        {% for item in latest_lost_items %}
+            <div class="col-md-4 mb-4">
+                <div class="card feature-card h-100">
+                    {% if item.image %}
+                        <img src="{{ item.image.url }}" class="card-img-top" alt="{{ item.name }}">
+                    {% else %}
+                        <img src="https://via.placeholder.com/400x200?text=No+Image" class="card-img-top" alt="No image">
+                    {% endif %}
+                    <div class="card-body">
+                        <h5 class="card-title">{{ item.name }}</h5>
+                        <span class="badge bg-danger mb-2">Lost</span>
+                        <p class="card-text mb-1 small">{{ item.description|truncatewords:12 }}</p>
+                        <div class="text-muted small">Location: {{ item.location }}</div>
+                    </div>
+                    <div class="card-footer bg-white text-end border-0">
+                        <a href="{% url 'item_detail' item.pk %}" class="btn btn-main btn-sm">View Details</a>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+    <div class="text-center mt-3">
+        <a href="{% url 'item_list' %}" class="btn btn-outline-primary btn-lg">See all lost items</a>
+    </div>
+    {% else %}
+    <div class="alert alert-info mt-2">No recent lost items reported.</div>
+    {% endif %}
+
+    <hr class="my-5">
+
+    <div class="text-center text-muted">
+        <small>&copy; {{ now.year }} {{ request.site.name|default:"College" }} Lost & Found Platform</small>
+    </div>
+</div>
+{% endblock %}
